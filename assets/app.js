@@ -83,3 +83,69 @@ document.querySelectorAll('form.js-lead').forEach(function (f) {
     document.querySelectorAll('.js-cases > a').forEach(function (c) { c.hidden = !!b.dataset.cat && c.dataset.cat !== b.dataset.cat; });
   });
 })();
+
+// подсказки городов в заявке; код КЛАДР выбранного города лежит в input.dataset.kladr (для CRM)
+// shortcut: только города России из справочника 2021 г.; свой вариант можно вписать руками
+(function () {
+  var inputs = document.querySelectorAll('form.js-lead input[name="Откуда"], form.js-lead input[name="Куда"]');
+  var cities;
+  function load() {
+    return cities || (cities = fetch('/assets/cities.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { cities = null; return []; }));
+  }
+  function norm(s) { return s.toLowerCase().replace(/ё/g, 'е').trim(); }
+  function find(list, q) {
+    var head = [], rest = [];
+    for (var i = 0; i < list.length && head.length < 7; i++) {
+      var n = norm(list[i][0]);
+      if (n.indexOf(q) === 0) head.push(list[i]);
+      else if (rest.length < 7 && (n.indexOf(' ' + q) > 0 || n.indexOf('-' + q) > 0)) rest.push(list[i]);
+    }
+    return head.concat(rest).slice(0, 7);
+  }
+  inputs.forEach(function (inp) {
+    var box = document.createElement('ul'), found = [], cur = -1;
+    box.className = 'suggest'; box.id = inp.id + '-list'; box.setAttribute('role', 'listbox'); box.hidden = true;
+    inp.parentNode.classList.add('has-suggest');
+    inp.parentNode.appendChild(box);
+    inp.setAttribute('autocomplete', 'off'); inp.setAttribute('role', 'combobox');
+    inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-controls', box.id); inp.setAttribute('aria-expanded', 'false');
+
+    function close() { box.hidden = true; cur = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+    function pick(c) { inp.value = c[1] ? c[0] + ', ' + c[1] : c[0]; inp.dataset.kladr = c[2]; close(); }
+    function mark(i) {
+      cur = i;
+      Array.prototype.forEach.call(box.children, function (li, k) { li.setAttribute('aria-selected', k === i); });
+      inp.setAttribute('aria-activedescendant', box.id + '-' + i);
+    }
+    inp.addEventListener('focus', load);
+    inp.addEventListener('input', function () {
+      delete inp.dataset.kladr;
+      var q = norm(inp.value);
+      if (q.length < 2) return close();
+      load().then(function (list) {
+        if (norm(inp.value) !== q || document.activeElement !== inp) return;
+        found = find(list, q);
+        box.textContent = '';
+        found.forEach(function (c, i) {
+          var li = document.createElement('li'), small = document.createElement('small');
+          li.id = box.id + '-' + i; li.setAttribute('role', 'option'); li.textContent = c[0];
+          small.textContent = c[1]; li.appendChild(small);
+          // pointerdown гасим, чтобы поле не потеряло фокус до click
+          li.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+          li.addEventListener('click', function () { pick(c); });
+          box.appendChild(li);
+        });
+        cur = -1; box.hidden = !found.length; inp.setAttribute('aria-expanded', String(!!found.length));
+      });
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        mark(e.key === 'ArrowDown' ? (cur + 1) % found.length : (cur <= 0 ? found.length : cur) - 1);
+      } else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); pick(found[cur]); }
+      else if (e.key === 'Escape') close();
+    });
+    inp.addEventListener('blur', close);
+  });
+})();

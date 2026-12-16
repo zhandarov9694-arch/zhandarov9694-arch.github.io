@@ -1,0 +1,3 @@
+cities.json: города России из https://github.com/hflabs/city (данные DaData.ru),
+лицензия CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Изменения: оставлены название, регион и код КЛАДР, отсортировано по населению.
