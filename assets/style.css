@@ -642,7 +642,7 @@ a.tcard:hover{border-color:var(--brand)}
 .why figcaption a{color:var(--ink)}
 .why .feats{grid-template-columns:1fr 1fr;align-content:start}
 @media(max-width:1000px){.modes{grid-template-columns:1fr 1fr}.modes .tile{min-height:320px}.why{grid-template-columns:1fr}.why figure{aspect-ratio:4/3}}
-@media(max-width:760px){.bento,.bento--cases{grid-template-columns:1fr;grid-auto-rows:230px}.bento .tile--big{grid-row:auto}
+@media(max-width:760px){.bento,.bento--cases{grid-template-columns:1fr;grid-auto-rows:230px}.bento .tile{min-height:0}.bento .tile--big{grid-row:auto}
 .prices li{grid-template-columns:1fr auto}.prices i{grid-column:1}.prices strong{grid-column:2;grid-row:1/4;align-self:center;font-size:19px}.prices span,.prices b{grid-column:1}}
 @media(max-width:620px){.modes{grid-template-columns:1fr}.modes .tile{min-height:250px}.why .feats{grid-template-columns:1fr}}
 .modes .tile:nth-child(2) img{object-position:88% 50%}
