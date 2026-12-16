@@ -1,3 +1,4 @@
-cities.json: города России из https://github.com/hflabs/city (данные DaData.ru),
-лицензия CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
-Изменения: оставлены название, регион и код КЛАДР, отсортировано по населению.
+cities.json собран make_cities.py из двух источников:
+- города России: https://github.com/hflabs/city (данные DaData.ru), CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+- города мира: GeoNames https://www.geonames.org, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Изменения: оставлены название, регион или страна и код КЛАДР, отсортировано по населению.

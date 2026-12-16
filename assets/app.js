@@ -85,18 +85,18 @@ document.querySelectorAll('form.js-lead').forEach(function (f) {
 })();
 
 // подсказки городов в заявке; код КЛАДР выбранного города лежит в input.dataset.kladr (для CRM)
-// shortcut: только города России из справочника 2021 г.; свой вариант можно вписать руками
+// shortcut: Россия — справочник 2021 г., мир — GeoNames от 5000 жителей (пересборка: make_cities.py); прочее вписывается руками
 (function () {
   var inputs = document.querySelectorAll('form.js-lead input[name="Откуда"], form.js-lead input[name="Куда"]');
   var cities;
   function load() {
-    return cities || (cities = fetch('/assets/cities.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { cities = null; return []; }));
+    return cities || (cities = fetch('/assets/cities.json?v=2').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { l.forEach(function (c) { c.n = norm(c[0]); }); return l; }).catch(function () { cities = null; return []; }));
   }
   function norm(s) { return s.toLowerCase().replace(/ё/g, 'е').trim(); }
   function find(list, q) {
     var head = [], rest = [];
     for (var i = 0; i < list.length && head.length < 7; i++) {
-      var n = norm(list[i][0]);
+      var n = list[i].n;
       if (n.indexOf(q) === 0) head.push(list[i]);
       else if (rest.length < 7 && (n.indexOf(' ' + q) > 0 || n.indexOf('-' + q) > 0)) rest.push(list[i]);
     }
